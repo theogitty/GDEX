@@ -1,0 +1,54 @@
+name: Geometry Dash Level Preflight
+
+on:
+  pull_request:
+    paths:
+      - '**/*.gmd'
+      - '**/*.gdlvl'
+      - '**/*.gdlevel'
+      - 'lib/preflight.mjs'
+      - 'scripts/gd-preflight.mjs'
+      - '.github/workflows/gd-preflight.yml'
+  push:
+    paths:
+      - '**/*.gmd'
+      - '**/*.gdlvl'
+      - '**/*.gdlevel'
+      - 'lib/preflight.mjs'
+      - 'scripts/gd-preflight.mjs'
+      - '.github/workflows/gd-preflight.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  security-events: write
+  actions: read
+
+jobs:
+  preflight:
+    name: Parse and lint level exports
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run Geometry Dash preflight checks
+        run: node scripts/gd-preflight.mjs .
+      - name: Upload SARIF diagnostics
+        if: always() && hashFiles('.gd-preflight/report.sarif') != ''
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: .gd-preflight/report.sarif
+          category: gd-level-preflight
+      - name: Upload complete preflight report
+        if: always() && hashFiles('.gd-preflight/report.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: gd-preflight-report
+          path: .gd-preflight/
+          if-no-files-found: error
+          retention-days: 14
