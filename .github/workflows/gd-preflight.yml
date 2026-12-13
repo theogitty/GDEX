@@ -40,7 +40,7 @@ jobs:
         run: node scripts/gd-preflight.mjs .
       - name: Upload SARIF diagnostics
         if: always() && hashFiles('.gd-preflight/report.sarif') != ''
-        uses: github/codeql-action/upload-sarif@v3
+        uses: github/codeql-action/upload-sarif@v4
         with:
           sarif_file: .gd-preflight/report.sarif
           category: gd-level-preflight
@@ -52,3 +52,4 @@ jobs:
           path: .gd-preflight/
           if-no-files-found: error
           retention-days: 14
+          include-hidden-files: true
