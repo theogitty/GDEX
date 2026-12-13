@@ -1,0 +1,13 @@
+name = "gd-preflight-relay"
+main = "worker.js"
+compatibility_date = "2026-12-13"
+
+[[d1_databases]]
+binding = "INSIGHTS"
+database_name = "gd-preflight-insights"
+database_id = "872a0a90-bb0b-4ae7-8796-1aa05f70fc86"
+
+# Configure these through Cloudflare Worker settings, not in source control:
+# REPORT_TOKEN (secret): matches Vercel PREFLIGHT_RELAY_TOKEN
+# DISCORD_WEBHOOK_URL (secret, optional): Discord channel webhook
+# ALLOWED_ORIGIN (variable, optional): exact deployed GDEX origin
