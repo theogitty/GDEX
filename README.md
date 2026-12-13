@@ -253,3 +253,23 @@ The software is provided as is, with no warranty of any kind. The author is not 
 Geometry Dash and all related assets are © RobTop Games AB. GDEX is not affiliated with RobTop Games. Custom song downloads originate from Newgrounds and are subject to Newgrounds' terms.
 
 Full license text: [LICENSE](./LICENSE)
+
+## Geometry Dash Level Preflight
+
+GDEX includes an optional creator-side static QA tool at **`/preflight`**. It accepts pasted level strings and `.gmd` / `.gdlvl` / XML exports, decodes supported compressed containers, and checks structural properties before a level is shared or a team submits it for review.
+
+Checks include malformed or missing object core fields, duplicate properties, suspicious identical records, coordinate outliers, likely missing group memberships, and configurable object-count thresholds. Reports include object distribution and spatial bounds, a SHA-256 fingerprint, JSON, Markdown, and SARIF 2.1.0 exports. A baseline input can be compared with the current version to highlight object-count and object-type deltas.
+
+### Automated checks
+
+The `Geometry Dash Level Preflight` GitHub Actions workflow runs on pull requests and pushes that touch exported level files (`.gmd`, `.gdlvl`, `.gdlevel`) or the analyzer. It writes a machine-readable report, uploads SARIF diagnostics to GitHub code scanning, and keeps a short-lived report artifact. Run the local test suite with `npm test`; run the repository scanner with `node scripts/gd-preflight.mjs .`.
+
+### Optional community insights
+
+A Cloudflare Worker relays *only* opt-in aggregate status counts, coarse object-count bands, and diagnostic rule IDs to a Cloudflare D1 database. The level string, metadata, creator name, level ID, filename, object positions, and fingerprint are not sent or stored by the relay. An optional Discord webhook can receive a summary of those aggregate counters only.
+
+To enable the opt-in contribution flow, configure `PREFLIGHT_RELAY_URL` and `PREFLIGHT_RELAY_TOKEN` in the GDEX deployment environment, and set the matching `REPORT_TOKEN` secret in the Cloudflare Worker. `DISCORD_WEBHOOK_URL` is optional. No token or webhook is committed to this repository. The public aggregate insights endpoint is read-only.
+
+### Scope and limitations
+
+Preflight is a static structural check, not an in-game emulator. It cannot prove that a level is beatable, assess physics or frame-perfect gameplay, measure song sync, validate visual quality, determine difficulty, or predict a rate/Demonlist decision. Group-reference findings and duplicate-object findings are deliberately warnings because legitimate trigger configurations and visual overlays can resemble suspicious data. A human playtest remains necessary.
