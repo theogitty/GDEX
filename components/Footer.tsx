@@ -75,6 +75,12 @@ export function Footer(): React.ReactElement {
                 icon={<BookIcon className="w-3.5 h-3.5" />}
                 label="Documentation"
               />
+              <FooterLink
+                href="/preflight"
+                external={false}
+                icon={<BookIcon className="w-3.5 h-3.5" />}
+                label="Level Preflight"
+              />
             </div>
           </div>
 
